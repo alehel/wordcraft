@@ -153,6 +153,7 @@ Ranked, to beta (detail and remaining milestones in [docs/roadmap.md](docs/roadm
 
 ## Progress log
 
+- 2026-11-28: Pages documents (`.pages`) open, read only (#5014): the body text with its character and paragraph formatting, its line, page, column and section breaks, and the page size and margins, read by craft-libs' `craft-iwork` from the open iwork-format specification. Tables, pictures and other objects in the text, footnotes, list markers, comments, and headers and footers are left out for now, and opening says so: on the status bar, in `file.open`'s `leftOut`, and on the CLI's standard error. Password-protected documents are refused. Readiness estimates unchanged.
 - 2026-11-24: Pasting a plain table over selected cells overwrites from the selection's top-left, even when the copy is wider than the selection (#6742).
 - 2026-11-21: Layout: strict column balancing measures a kept paragraph again in each candidate column, so a float in one column does not make the paragraph skip another where it fits (#6821). Readiness estimates unchanged.
 

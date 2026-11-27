@@ -77,6 +77,7 @@ mod block;
 mod compare;
 mod document;
 mod error;
+mod left_out;
 mod missing;
 mod parts;
 mod position;
@@ -87,6 +88,7 @@ pub use block::{Block, Blocks, BoxBudget, MAX_TEXT_BOX_DEPTH};
 pub use compare::para_block;
 use document::MediaIndex;
 pub use error::{DocError, Result};
+pub use left_out::{LeftOut, LeftOutItem, LeftOutKind};
 pub use missing::{MAX_MISSING_PICTURES, MissingPicture, MissingPictureReason, MissingPictures, picture_hash};
 pub use parts::{MAX_LINKED_BOXES, MAX_TEXT_BOX_INSET, NoteSeparators, Part, PartKind, PermRange, TEXT_BOX_INSET, TextBody, free_id};
 pub use position::{Path, Pos, StoryRef};
@@ -146,6 +148,10 @@ pub struct Document {
     /// export reports them); never saved, never drawn, ignored by `==`.
     #[serde(skip)]
     pub missing_pictures: MissingPictures,
+    /// What the reader of a file in another app's format left out (`file.open` reports it);
+    /// never saved, ignored by `==`.
+    #[serde(skip)]
+    pub left_out: LeftOut,
     /// Cumulative fit-to-page typography reduction state; internal tracking outside user-visible custom properties.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fit_state: Option<shrink::FitState>,

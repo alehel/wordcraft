@@ -277,8 +277,10 @@ fn open(s: &mut Session, v: &Value) -> CmdResult {
     if encrypted {
         s.password = password.map(crate::io::Password::new);
     }
+    // What a reader of another app's format left out (`[{"kind": "objects", "count": 2}]`).
+    let left_out = serde_json::to_value(&s.doc.left_out).unwrap_or_default();
     Ok(
-        json!({"path": path, "paragraphs": s.doc.paragraph_count(), "words": s.doc.word_count(), "encrypted": encrypted, "alreadyOpen": false, "id": s.document_id()}),
+        json!({"path": path, "paragraphs": s.doc.paragraph_count(), "words": s.doc.word_count(), "encrypted": encrypted, "alreadyOpen": false, "id": s.document_id(), "leftOut": left_out}),
     )
 }
 

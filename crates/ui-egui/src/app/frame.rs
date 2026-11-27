@@ -25,6 +25,22 @@ impl WordApp {
         msg
     }
 
+    /// A file in another app's format that opened without some of its content (`file.open`'s
+    /// `leftOut`): say on the status bar what was left out, for long enough to read. Returns the
+    /// message, if there was one.
+    pub fn report_left_out(&mut self, opened: &serde_json::Value) -> Option<String> {
+        let names: Vec<&str> = opened["leftOut"].as_array()?.iter().filter_map(|item| left_out_name(item["kind"].as_str()?)).collect();
+        if names.is_empty() {
+            return None;
+        }
+        let msg = i18n::fmt(
+            crate::tl!("This file opened without some of its content, which WordCraft can't read yet: {items}"),
+            &[("items", &names.join(crate::tl!(", ")))],
+        );
+        self.post_status(msg.clone(), STATUS_LONG_MS, Tone::Neutral);
+        Some(msg)
+    }
+
     /// Sets a temporary status message in the bottom status bar.
     pub fn status(&mut self, s: impl Into<String>) {
         self.post_status(s.into(), STATUS_MS, Tone::Neutral);
@@ -169,4 +185,18 @@ impl WordApp {
             ctx.open_url(egui::OpenUrl::new_tab(url));
         }
     }
+}
+
+/// What [`WordApp::report_left_out`] calls each kind of content a reader left out.
+fn left_out_name(kind: &str) -> Option<&'static str> {
+    Some(match kind {
+        "objects" => crate::tl!("tables, pictures and other objects"),
+        "footnotes" => crate::tl!("footnotes"),
+        "listMarkers" => crate::tl!("list markers"),
+        "comments" => crate::tl!("comments"),
+        "trackedChanges" => crate::tl!("tracked changes (shown as accepted)"),
+        "headersFooters" => crate::tl!("headers and footers"),
+        "damagedParts" => crate::tl!("damaged parts of the file"),
+        _ => return None,
+    })
 }

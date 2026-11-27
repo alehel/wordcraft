@@ -740,6 +740,19 @@ fn a_file_that_wont_open_says_which_file_and_why() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// A file in another app's format that opened without some of its content says on the status
+/// bar what was left out; one read in full says nothing.
+#[test]
+fn an_open_that_left_content_out_says_what() {
+    let mut a = app();
+    assert_eq!(a.report_left_out(&json!({"leftOut": []})), None);
+    assert_eq!(status_text(&a), None);
+    let opened = json!({"leftOut": [{"kind": "objects", "count": 2}, {"kind": "footnotes", "count": 1}, {"kind": "future", "count": 1}]});
+    let msg = a.report_left_out(&opened).unwrap();
+    assert!(msg.contains("tables, pictures and other objects") && msg.contains("footnotes"), "{msg}");
+    assert_eq!(status_text(&a), Some(msg.as_str()));
+}
+
 /// A failed open of a file, with unsaved typing in the window, still names the file and the
 /// cause (#1103). (An open no longer waits on "Save changes?": the file opens in its own window.)
 #[test]

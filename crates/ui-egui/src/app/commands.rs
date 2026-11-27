@@ -367,6 +367,12 @@ impl WordApp {
             let path = params.get("path").and_then(Value::as_str).unwrap_or("");
             self.report_open_failure(path, e);
         }
+        // ...and an open that left content out says what (`leftOut`).
+        if id == "file.open"
+            && let Ok(v) = &r
+        {
+            self.report_left_out(v);
+        }
         r
     }
 

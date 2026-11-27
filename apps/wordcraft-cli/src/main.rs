@@ -109,6 +109,16 @@ fn open(path: &Path, password: Option<&str>) -> Result<Session, Failure> {
     // paper, as in the app: A4 in Italy, Letter in the US (#1381).
     let region = system_region();
     let (doc, encrypted) = wordcraft_engine::io::open_path_in(path, password, &region).map_err(engine_error)?;
+    // A file in another app's format may open without some of its content: say what, by kind.
+    if !doc.left_out.is_empty() {
+        let items: Vec<String> = doc
+            .left_out
+            .items()
+            .iter()
+            .map(|i| format!("{} {}", serde_json::to_value(i.kind).unwrap_or_default().as_str().unwrap_or("?"), i.count))
+            .collect();
+        eprintln!("{}: opened without content this version can't read yet: {}", path.display(), items.join(", "));
+    }
     let mut s = session(doc);
     s.path = Some(path.into());
     if encrypted {
