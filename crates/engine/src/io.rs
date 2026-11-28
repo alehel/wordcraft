@@ -160,12 +160,14 @@ fn open_encrypted_odt(bytes: &[u8], password: Option<&str>, page: &wordcraft_doc
     }
 }
 
-/// Finish a document just read from a file: never leave it empty, and bring its unlocked
+/// Finish a document just read from a file: never leave it empty, bring its unlocked
 /// `DATE`/`TIME` fields up to now the way Word does on open (see
-/// [`crate::cmd::references::refresh_date_fields`]).
+/// [`crate::cmd::references::refresh_date_fields`]), and put drawings anchored to a numbered
+/// page on that page (see [`crate::page_anchors`]).
 fn opened(doc: &mut Document) {
     doc.ensure_nonempty();
     crate::cmd::references::refresh_date_fields(doc);
+    crate::page_anchors::place_on_their_pages(doc);
 }
 
 /// Parse a document from bytes; `name` gives the format by extension.

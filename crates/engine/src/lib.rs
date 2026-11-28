@@ -18,6 +18,7 @@ pub mod keymap;
 pub(crate) mod locale;
 pub mod math_gallery;
 pub mod packs;
+mod page_anchors;
 pub(crate) mod prefs;
 pub mod print;
 pub mod recovery;
