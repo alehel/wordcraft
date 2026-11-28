@@ -8,7 +8,8 @@ use serde::Serialize;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum LeftOutKind {
-    /// Objects in the text: tables, pictures, shapes, charts, fields, tables of contents.
+    /// Objects in the text or on the page: tables, pictures, shapes, charts, fields, tables of
+    /// contents.
     Objects,
     Footnotes,
     /// List paragraphs read without their markers and levels.
@@ -18,6 +19,8 @@ pub enum LeftOutKind {
     /// Tracked changes, read as accepted: deleted text left out, inserted text kept.
     TrackedChanges,
     HeadersFooters,
+    /// Page colours of sections that the document's one page colour can't stand for.
+    PageColours,
     /// Parts of the file that were damaged; what came before the damage is kept.
     DamagedParts,
 }

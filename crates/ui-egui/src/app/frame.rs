@@ -196,6 +196,7 @@ fn left_out_name(kind: &str) -> Option<&'static str> {
         "comments" => crate::tl!("comments"),
         "trackedChanges" => crate::tl!("tracked changes (shown as accepted)"),
         "headersFooters" => crate::tl!("headers and footers"),
+        "pageColours" => crate::tl!("page colours of some sections"),
         "damagedParts" => crate::tl!("damaged parts of the file"),
         _ => return None,
     })

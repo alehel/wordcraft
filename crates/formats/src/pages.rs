@@ -1,6 +1,7 @@
 //! Pages documents (`.pages`), read only, via `craft-iwork`: the body text with its character
-//! and paragraph formatting, and the page setup. What the reader leaves out is noted in
-//! [`Document::left_out`], so opening the file can say so.
+//! and paragraph formatting, links, bookmarks and pictures, the page setup, columns and page
+//! colour. What the reader leaves out is noted in [`Document::left_out`], so opening the file
+//! can say so.
 
 use craft_iwork::pages::Report;
 use wordcraft_doc::{Document, LeftOut, LeftOutKind};
@@ -20,6 +21,7 @@ fn left_out(r: &Report) -> LeftOut {
     out.add(LeftOutKind::Comments, r.comments);
     out.add(LeftOutKind::TrackedChanges, r.tracked_changes);
     out.add(LeftOutKind::HeadersFooters, r.headers_footers);
+    out.add(LeftOutKind::PageColours, r.page_colours);
     out.add(LeftOutKind::DamagedParts, r.damaged_parts.len());
     out
 }
