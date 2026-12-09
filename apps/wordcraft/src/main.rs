@@ -296,6 +296,16 @@ fn dropped_files(raw: &egui::RawInput) -> Vec<DroppedFile> {
         .collect()
 }
 
+/// The root window's frame on `os`: on macOS WordCraft's own bar is the title bar, with the traffic lights over its
+/// start (the full-size content view, title bar hidden). `None` elsewhere: the OS draws the frame.
+fn root_frame(os: craft::window::policy::Os) -> Option<craft::window::policy::Decision> {
+    use craft::window::policy::{self, Desktop, DesktopKind, Os, Runtime, TitleBarPref, WindowKind};
+    (os == Os::Mac).then(|| {
+        let desktop = Desktop { kind: DesktopKind::Other, ssd: None, gtk_theme: None, icon_theme: None };
+        policy::decide(os, Runtime::Native, Backend::X11, &desktop, WindowKind::Main, TitleBarPref::Integrated, None)
+    })
+}
+
 /// Whether the window runs through XWayland (X11) rather than native Wayland, and the log line
 /// saying why. `WORDCRAFT_WAYLAND` wins (`0`, `false`, `no` or `off` asks for X11, any other value
 /// for Wayland), then File › Options › Advanced › Linux display server (#2184). Automatic is X11
@@ -791,12 +801,15 @@ fn main() -> eframe::Result {
             .with_app_id(app_id)
             .with_inner_size([1440.0, 920.0])
             .with_min_inner_size(wordcraft_ui_egui::window_geometry::MIN_SIZE)
-            .with_drag_and_drop(true)
-            .with_fullsize_content_view(true)
-            .with_titlebar_shown(false)
-            .with_title_shown(false),
+            .with_drag_and_drop(true),
         ..Default::default()
     };
+    // The root window's frame, given to the window and to the runtime alike, so the title bar the
+    // runtime lays out is the one the OS shows (#8707).
+    let frame = root_frame(craft::window::policy::Os::current());
+    if let Some(decision) = &frame {
+        options.viewport = craft::window::policy::apply(options.viewport, &decision.frame);
+    }
     if let Some(icon) = app_icon() {
         options.viewport = options.viewport.with_icon(icon);
     }
@@ -910,6 +923,9 @@ fn main() -> eframe::Result {
             .system(SystemReader::start(wake))
             .clipboard(Clipboard::new(SystemClipboard::new().decoder(decode_png)))
             .placement(placement);
+        if let Some(decision) = frame {
+            spec = spec.frame(decision);
+        }
         // The runtime and eframe must agree on the root.
         if windowless_in_app.load(std::sync::atomic::Ordering::Relaxed) {
             spec = spec.windowless_root();
@@ -1554,5 +1570,20 @@ mod command_line_tests {
         assert!(!super::refusal_dialog(BuildFlavor::NightlyV1, true, true), "macOS has no run loop yet: the modal would hang");
         assert!(!super::refusal_dialog(BuildFlavor::NightlyV1, false, false), "a headless session has no box");
         assert!(!super::refusal_dialog(BuildFlavor::Stable, true, false), "only a nightly refusal explains itself in a box");
+    }
+}
+
+#[cfg(test)]
+mod frame_tests {
+    use super::root_frame;
+    use craft::window::policy::{Frame, Os};
+
+    /// #8707: the Mac window hides the OS title bar for WordCraft's own, so the runtime must be told that frame too;
+    /// with none it lays the window out as OS-framed. Elsewhere the OS keeps its frame.
+    #[test]
+    fn only_macos_gets_the_inset_frame() {
+        assert!(matches!(root_frame(Os::Mac).map(|d| d.frame), Some(Frame::Inset(_))));
+        assert!(root_frame(Os::Windows).is_none());
+        assert!(root_frame(Os::Linux).is_none());
     }
 }
